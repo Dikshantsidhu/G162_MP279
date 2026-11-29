@@ -45,18 +45,18 @@ tracking:
 
 monitoring:
   psi:                     # cleaned train.csv vs later.csv, 10 bins
-    cards_attached: null
-    working_hours: null
-    biometric_failures: null
-    temp_c: null
-    stock_kg_morning: null
-    days_to_month_end: null
-  most_drifted_feature: null
+    cards_attached: 0.026552
+    working_hours: 0.036983
+    biometric_failures: 0.082023
+    temp_c: 6.478602
+    stock_kg_morning: 0.037719
+    days_to_month_end: 0.037395
+  most_drifted_feature: "temp_c"
   mae_by_group:            # v1 on later.csv, per value of block
-    'Block North': null
-    'Block South': null
-    'Block East': null
-  worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+    'Block North': 46.4509
+    'Block South': 46.4166
+    'Block East': 208.5366
+  worst_served_group: "Block East"
+  mae_v1_on_check: 96.0879    # v1 on the last 30% of later.csv (by date)
+  mae_v2_on_check: 89.1363    # v2 on the same rows
+  decision: "keep"           # promote or keep
