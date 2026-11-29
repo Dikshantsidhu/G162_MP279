@@ -15,7 +15,7 @@ SCSE3040 MLOps Mini Project for the **Surat Food and Civil Supplies Office** —
 | `S24CSEU0861` | DIKSHANT. (`Dikshantsidhu`) | Data Lead |
 | `S24CSEU0946` | vanshdhingra | Model Lead |
 | `S24CSEU0890` | BhaveshUpadhyay | Service Lead |
-| `S24CSEU0758` | HIMANSHUYADAV | Team Member |
+| `S24CSEU0758` | HIMANSHUYADAV (`1himanshuyadav666`) | Ops Lead |
 
 ## Project Structure
 
@@ -40,13 +40,22 @@ SCSE3040 MLOps Mini Project for the **Surat Food and Civil Supplies Office** —
 │       ├── data_checks.py         # Automated detection of the 7 data issues
 │       ├── cleaning.py            # Reproducible data cleaning pipeline
 │       ├── train.py               # Model training, MLflow tracking & registry
-│       └── predict.py             # Holdout predictions using @champion
+│       ├── predict.py             # Holdout predictions using @champion
+│       ├── monitoring.py          # PSI drift detection & per-block MAE evaluation
+│       └── retrain.py             # Chronological v2 retraining & 8% promotion rule
+├── k8s/
+│   ├── deployment.yaml            # Kubernetes Deployment (mp279-api, 4 replicas)
+│   └── service.yaml               # Kubernetes Service (mp279-svc, 80 -> 8000)
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # GitHub Actions CI running pytest on push
 ├── tests/
 │   ├── test_api.py
 │   ├── test_data_checks.py
 │   ├── test_cleaning.py
 │   ├── test_training.py
-│   └── test_predict.py
+│   ├── test_predict.py
+│   └── test_monitoring_retrain.py
 ├── models/
 │   └── model.joblib               # Exported @champion model artifact
 ├── mlflow.db                      # MLflow tracking & model registry SQLite DB
@@ -111,3 +120,17 @@ SCSE3040 MLOps Mini Project for the **Surat Food and Civil Supplies Office** —
    docker build -t mp279-api:1.0 .
    docker run -p 8000:8000 mp279-api:1.0
    ```
+
+## Setup & Usage (Ops, Monitoring & Retraining)
+
+1. Compute numeric PSI drift (`train.csv` vs `later.csv`) and v1 MAE by `block`:
+   ```bash
+   PYTHONPATH=src python -m mp279.monitoring
+   ```
+
+2. Retrain v2 on cleaned `train.csv` + first 70% of `later.csv` (sorted by date), compare against v1 on the last 30%, apply the 8% promotion rule, and register v2 in MLflow:
+   ```bash
+   PYTHONPATH=src python -m mp279.retrain
+   ```
+
+3. Kubernetes manifests (`k8s/deployment.yaml` and `k8s/service.yaml`) define `mp279-api` (4 replicas, image `mp279-api:1.0`, `/health` readiness & liveness probes) and `mp279-svc` (`80 -> 8000`). GitHub Actions CI (`.github/workflows/ci.yml`) runs `pytest` on every push.

@@ -89,5 +89,10 @@ mlflow:
   registered_model_name: mp279-grain-predictor
   champion_alias: champion
 
+monitoring:
+  psi_bins: 10
+  later_train_fraction: 0.7
+  promotion_min_improvement: 0.08
+
 prediction:
   output_path: predictions/holdout_predictions.csv
