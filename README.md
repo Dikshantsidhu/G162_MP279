@@ -14,7 +14,7 @@ SCSE3040 MLOps Mini Project for the **Surat Food and Civil Supplies Office** —
 |---|---|---|
 | `S24CSEU0861` | DIKSHANT. (`Dikshantsidhu`) | Data Lead |
 | `S24CSEU0946` | vanshdhingra | Model Lead |
-| `S24CSEU0890` | BhaveshUpadhyay | Team Member |
+| `S24CSEU0890` | BhaveshUpadhyay | Service Lead |
 | `S24CSEU0758` | HIMANSHUYADAV | Team Member |
 
 ## Project Structure
@@ -23,6 +23,11 @@ SCSE3040 MLOps Mini Project for the **Surat Food and Civil Supplies Office** —
 ├── README.md
 ├── requirements.txt
 ├── params.yaml
+├── Dockerfile
+├── .dockerignore
+├── app/
+│   ├── __init__.py
+│   └── main.py                    # FastAPI prediction service (/health, /predict)
 ├── data/
 │   └── raw/
 │       ├── train.csv.dvc          # DVC-tracked training data (Jan–Jun 2026)
@@ -37,6 +42,7 @@ SCSE3040 MLOps Mini Project for the **Surat Food and Civil Supplies Office** —
 │       ├── train.py               # Model training, MLflow tracking & registry
 │       └── predict.py             # Holdout predictions using @champion
 ├── tests/
+│   ├── test_api.py
 │   ├── test_data_checks.py
 │   ├── test_cleaning.py
 │   ├── test_training.py
@@ -89,4 +95,19 @@ SCSE3040 MLOps Mini Project for the **Surat Food and Civil Supplies Office** —
 2. Generate `predictions/holdout_predictions.csv` using the registered `@champion` model:
    ```bash
    PYTHONPATH=src python -m mp279.predict
+   ```
+
+## Setup & Usage (Prediction Service & Docker)
+
+1. Run the FastAPI service locally:
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+   - `GET /health` returns `{"status": "ok", "model_loaded": true}`.
+   - `POST /predict` accepts the 8 shop features (`cards_attached`, `working_hours`, `biometric_failures`, `temp_c`, `stock_kg_morning`, `days_to_month_end`, `shop_area`, `block`) and enforces `temp_c <= 80` and `working_hours >= 1.5` (returning HTTP 422 on invalid input).
+
+2. Build and run the Docker container:
+   ```bash
+   docker build -t mp279-api:1.0 .
+   docker run -p 8000:8000 mp279-api:1.0
    ```
